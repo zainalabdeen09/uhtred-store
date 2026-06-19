@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}حسابي - Uhtred Store{% endblock %}
+{% block content %}
+<div class="page-header"><h1>👤 حسابي</h1></div>
+<div style="background:#fff;border-radius:20px;padding:28px;border:1px solid rgba(0,0,0,0.06);max-width:500px">
+<div class="detail-row"><span class="label">اسم المستخدم</span><span class="value">{{ user.username }}</span></div>
+<div class="detail-row"><span class="label">البريد الإلكتروني</span><span class="value">{{ user.email }}</span></div>
+<div class="detail-row"><span class="label">رقم الهاتف</span><span class="value">{{ user.phone or '—' }}</span></div>
+<div class="detail-row"><span class="label">تاريخ التسجيل</span><span class="value">{{ user.created_at[:10] }}</span></div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}الطلب UHT-{{ order.order_number }}{% endblock %}
+{% block content %}
+<div class="admin-bar">🔧 لوحة التحكم | <a href="{{ url_for('admin_orders') }}">الطلبات</a> | <a href="{{ url_for('admin_dashboard') }}">الإحصائيات</a> | <a href="{{ url_for('home') }}">الموقع</a></div>
+<div class="order-confirm" style="max-width:600px;margin:0 auto;text-align:right">
+<div class="big-icon">📋</div>
+<h2>طلب UHT-{{ order.order_number }}</h2>
+<div class="detail-row"><span class="label">الاسم</span><span class="value">{{ order.name }}</span></div>
+<div class="detail-row"><span class="label">الهاتف</span><span class="value">{{ order.phone }}</span></div>
+<div class="detail-row"><span class="label">العنوان</span><span class="value">{{ order.address }}</span></div>
+<div class="detail-row"><span class="label">التاريخ</span><span class="value">{{ order.created_at }}</span></div>
+<div class="detail-row"><span class="label">المجموع</span><span class="value" style="color:#22c55e;font-size:18px">{{ "{:,}".format(order.total) }} دينار</span></div>
+{% if order.items %}
+<div class="detail-row"><span class="label">الأصناف</span></div>
+{% set items_list = order.items|fromjson %}
+{% for item in items_list %}
+<div style="background:rgba(139,92,246,0.06);padding:8px 12px;border-radius:12px;margin-bottom:6px;font-size:14px">{{ item.fabric_name }} · {{ item.color }} · مقاس {{ item.size }} · {{ item.printing }} · {{ item.quantity }} قطع · {{ "{:,}".format(item.line_total) }} دينار</div>
+{% endfor %}
+{% endif %}
+<hr style="border:none;border-top:1px solid rgba(0,0,0,0.06);margin:16px 0">
+<form method="POST" action="{{ url_for('admin_update_status', num=order.order_number) }}" style="display:flex;gap:8px;flex-wrap:wrap">
+<select name="status" class="select-box" style="flex:1;min-width:140px">
+{% for s in statuses %}
+<option value="{{ s }}" {% if s == order.status %}selected{% endif %}>{{ s }}</option>
+{% endfor %}
+</select>
+<button type="submit" class="btn btn-primary btn-sm">تحديث</button>
+</form>
+<a href="{{ url_for('admin_orders') }}" class="btn btn-outline" style="margin-top:12px">🔙 رجوع</a>
+</div>
+{% endblock %}

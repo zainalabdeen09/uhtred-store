@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+<h1>UHTRED <span>STORE</span></h1>
+<p>ملابس رياضية عصرية بجودة عالية وتصاميم حصرية</p>
+</div>
+{% if sections %}
+<div class="section-grid">
+{% for s in sections %}
+<a href="{{ url_for('section', section_id=s.id) }}" class="section-card">
+<div class="icon">👕</div>
+<h3>{{ s.name }}</h3>
+{% if s.note %}<p>{{ s.note }}</p>{% endif %}
+<span class="count">{{ s.fabric_count }} منتج</span>
+</a>
+{% endfor %}
+</div>
+{% else %}
+<p style="text-align:center;color:rgba(255,255,255,0.4);margin-top:40px">لا توجد أقسام حالياً</p>
+{% endif %}
+{% endblock %}

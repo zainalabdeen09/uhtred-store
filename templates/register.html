@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}تسجيل - Uhtred Store{% endblock %}
+{% block content %}
+<div class="auth-box">
+<h2>إنشاء <span>حساب</span></h2>
+<form method="POST">
+<div class="form-group">
+<label>البريد الإلكتروني</label>
+<input type="email" name="email" class="form-input" placeholder="example@email.com" required>
+</div>
+<div class="form-group">
+<label>اسم المستخدم</label>
+<input type="text" name="username" class="form-input" placeholder="username" required>
+</div>
+<div class="form-group">
+<label>كلمة المرور</label>
+<input type="password" name="password" class="form-input" placeholder="أدخل كلمة المرور" required>
+</div>
+<div class="form-group">
+<label>رقم الهاتف (اختياري)</label>
+<input type="tel" name="phone" class="form-input" placeholder="0780 000 0000">
+</div>
+{% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+<button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">إنشاء حساب</button>
+</form>
+<div class="auth-link">لديك حساب؟ <a href="{{ url_for('login') }}">تسجيل دخول</a></div>
+</div>
+{% endblock %}

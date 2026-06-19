@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}لوحة التحكم{% endblock %}
+{% block content %}
+<div class="admin-bar">🔧 لوحة التحكم | <a href="{{ url_for('admin_orders') }}">الطلبات</a> | <a href="{{ url_for('home') }}">الموقع</a></div>
+<div class="page-header"><h1>📊 لوحة التحكم</h1></div>
+<div class="stats-grid">
+<div class="stat-card"><div class="num">{{ stats.total_orders }}</div><div class="lbl">إجمالي الطلبات</div></div>
+<div class="stat-card"><div class="num">{{ "{:,}".format(stats.total_revenue) }}</div><div class="lbl">إجمالي الإيرادات</div></div>
+<div class="stat-card"><div class="num">{{ stats.pending }}</div><div class="lbl">قيد المراجعة</div></div>
+<div class="stat-card"><div class="num">{{ stats.avg_rating }}</div><div class="lbl">التقييم</div></div>
+</div>
+<h3 style="color:#fff;margin-bottom:12px">آخر الطلبات</h3>
+<table class="admin-table">
+<thead><tr><th>#</th><th>الاسم</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+<tbody>
+{% for o in recent %}
+<tr>
+<td><a href="{{ url_for('admin_order', num=o.order_number) }}">{{ o.order_number }}</a></td>
+<td>{{ o.name }}</td>
+<td>{{ "{:,}".format(o.total) }}</td>
+<td>{{ o.status }}</td>
+<td>{{ o.created_at[:10] }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% endblock %}

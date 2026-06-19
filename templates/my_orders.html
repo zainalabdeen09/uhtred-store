@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}طلباتي - Uhtred Store{% endblock %}
+{% block content %}
+<div class="page-header"><h1>📋 طلباتي</h1></div>
+{% if orders %}
+{% for o in orders %}
+<a href="{{ url_for('order_view', num=o.order_number) }}" style="display:block">
+<div class="order-item">
+<div class="info">
+<h4>طلب UHT-{{ o.order_number }}</h4>
+<p>{{ o.created_at[:16] }}</p>
+</div>
+<div class="right">
+<div style="font-weight:600;color:#22c55e">{{ "{:,}".format(o.total) }} دينار</div>
+<div style="font-size:13px;color:rgba(255,255,255,0.4)">{{ STATUS_ICONS[o.status] }} {{ o.status }}</div>
+</div>
+</div>
+</a>
+{% endfor %}
+{% else %}
+<div class="cart-empty"><div class="icon">📦</div><p>لا توجد طلبات بعد</p><a href="{{ url_for('home') }}" class="btn btn-primary" style="margin-top:16px">تسوق الآن</a></div>
+{% endif %}
+{% endblock %}

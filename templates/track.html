@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}تتبع الطلب - Uhtred Store{% endblock %}
+{% block content %}
+<div class="page-header" style="text-align:center">
+<h1>📦 تتبع الطلب</h1>
+<p>أدخل رقم الطلب ورقم هاتفك للاستعلام</p>
+</div>
+<div class="track-box">
+<div class="track-input-group">
+<input type="text" id="orderInput" class="form-input" placeholder="رقم الطلب (مثال: 1)" onkeydown="if(event.key==='Enter')document.getElementById('phoneInput').focus()">
+</div>
+<div class="track-input-group">
+<input type="tel" id="phoneInput" class="form-input" placeholder="رقم الهاتف المسجل به الطلب" onkeydown="if(event.key==='Enter')track()">
+</div>
+<button class="btn btn-primary" style="width:100%" onclick="track()">🔍 تتبع</button>
+<div id="result" class="track-result"></div>
+</div>
+<script>
+const STATUSES = {{ ["قيد المراجعة","قيد الطباعة","تم الشحن","تم التوصيل"]|tojson }};
+const ICONS = {{ {"قيد المراجعة":"🟡","قيد الطباعة":"🔵","تم الشحن":"🟢","تم التوصيل":"✅","ملغي":"🔴"}|tojson }};
+async function track() {
+    const num = document.getElementById('orderInput').value.trim();
+    const phone = document.getElementById('phoneInput').value.trim();
+    const div = document.getElementById('result');
+    if (!num || !/^\d+$/.test(num)) { div.innerHTML = '<div class="not-found"><div class="big">🔍</div>الرجاء ادخال رقم طلب صحيح</div>'; return; }
+    if (!phone) { div.innerHTML = '<div class="not-found"><div class="big">📱</div>الرجاء ادخال رقم الهاتف</div>'; return; }
+    div.innerHTML = '<div class="loading"><div class="spinner"></div>جاري البحث...</div>';
+    try {
+        const res = await fetch('/api/order/' + num + '?phone=' + encodeURIComponent(phone));
+        const data = await res.json();
+        if (data.error) { div.innerHTML = '<div class="not-found"><div class="big">❌</div>' + data.error + '</div>'; return; }
+        let ci = STATUSES.indexOf(data.status);
+        if (data.status === 'ملغي') ci = -2;
+        let steps = '<div class="status-bar">';
+        STATUSES.forEach((s,i)=>{
+            let cls = i<ci?'done':i===ci?'active':'';
+            if (data.status==='ملغي') cls=i===0?'cancelled':'';
+            steps += '<div class="status-step '+cls+'">'+(i<STATUSES.length-1?'<div class="status-line"></div>':'')+'<div class="dot"></div><div class="lbl">'+s+'</div></div>';
+        });
+        steps += '</div>';
+        let itemsHtml = '';
+        if (data.items) {
+            const items = JSON.parse(data.items);
+            if (Array.isArray(items) && items.length) {
+                itemsHtml = '<div style="margin-top:12px"><div style="color:rgba(255,255,255,0.4);font-size:13px;margin-bottom:6px">الاصناف</div>';
+                items.forEach((item,i)=>{ itemsHtml += '<span style="display:inline-block;background:rgba(139,92,246,0.08);color:#8b5cf6;padding:4px 12px;border-radius:8px;font-size:13px;margin:2px 4px 2px 0">#'+(i+1)+' '+item.fabric_name+' - '+item.color+' - '+item.quantity+' قطع</span>'; });
+                itemsHtml += '</div>';
+            }
+        }
+        div.innerHTML = '<div class="order-card"><div class="order-header"><span class="num">طلب UHT-'+data.order_number+'</span><span class="status">'+(ICONS[data.status]||'❓')+' '+data.status+'</span></div>' +
+            '<div class="detail-row"><span class="label">التاريخ</span><span class="value">'+data.created_at+'</span></div>' +
+            '<div class="detail-row"><span class="label">الاسم</span><span class="value">'+data.name+'</span></div>' +
+            '<div class="detail-row"><span class="label">الهاتف</span><span class="value">'+data.phone+'</span></div>' +
+            '<div class="detail-row"><span class="label">العنوان</span><span class="value">'+data.address+'</span></div>' +
+            itemsHtml +
+            '<div class="total-price">💰 '+Number(data.total).toLocaleString()+' دينار</div>'+steps+'</div>';
+    } catch(e) { div.innerHTML = '<div class="not-found"><div class="big">⚠️</div>خطأ في الاتصال</div>'; }
+}
+</script>
+{% endblock %}

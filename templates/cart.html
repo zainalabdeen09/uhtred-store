@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><h1>🛒 سلة التسوق</h1></div>
+{% if items %}
+{% for item in items %}
+<div class="cart-item" data-index="{{ loop.index0 }}">
+<div class="cart-item-info">
+<h4>{{ item.fabric_name }}</h4>
+<p>{{ item.color }} · {{ item.printing }} · مقاس {{ item.size }}</p>
+</div>
+<div class="cart-item-actions">
+<button class="qty-btn" onclick="updateQty({{ loop.index0 }}, -1)">−</button>
+<span class="qty-num" id="qty-{{ loop.index0 }}">{{ item.quantity }}</span>
+<button class="qty-btn" onclick="updateQty({{ loop.index0 }}, 1)">+</button>
+<span style="color:#22c55e;font-weight:600;min-width:80px;text-align:left">{{ "{:,}".format(item.line_total) }} دينار</span>
+<button class="btn btn-sm btn-danger" onclick="removeItem({{ loop.index0 }})">✕</button>
+</div>
+</div>
+{% endfor %}
+<div class="cart-total">المجموع: {{ "{:,}".format(total) }} دينار</div>
+<div class="cart-actions">
+<a href="{{ url_for('checkout') }}" class="btn btn-primary">إتمام الطلب ✅</a>
+<a href="{{ url_for('home') }}" class="btn btn-outline">متابعة التسوق</a>
+</div>
+{% else %}
+<div class="cart-empty"><div class="icon">🛒</div><p>السلة فارغة</p><a href="{{ url_for('home') }}" class="btn btn-primary" style="margin-top:16px">تسوق الآن</a></div>
+{% endif %}
+<div id="toast" class="toast"></div>
+<script>
+async function updateQty(idx, delta) {
+    const span = document.getElementById('qty-' + idx);
+    let qty = parseInt(span.textContent) + delta;
+    if (qty < 1) return;
+    const res = await fetch('/api/cart/update', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({index: idx, quantity: qty})
+    });
+    if (res.ok) location.reload();
+}
+async function removeItem(idx) {
+    const res = await fetch('/api/cart/remove', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({index: idx})
+    });
+    if (res.ok) location.reload();
+}
+</script>
+{% endblock %}

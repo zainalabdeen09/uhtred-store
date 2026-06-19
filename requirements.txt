@@ -1,0 +1,7 @@
+flask>=3.0
+reportlab
+pypdf
+arabic_reshaper
+python-bidi
+python-dotenv
+waitress

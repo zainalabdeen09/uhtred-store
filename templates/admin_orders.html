@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}الطلبات - لوحة التحكم{% endblock %}
+{% block content %}
+<div class="admin-bar">🔧 لوحة التحكم | <a href="{{ url_for('admin_dashboard') }}">الإحصائيات</a> | <a href="{{ url_for('home') }}">الموقع</a></div>
+<div class="page-header"><h1>📋 جميع الطلبات</h1></div>
+{% for o in orders %}
+<a href="{{ url_for('admin_order', num=o.order_number) }}" style="display:block;text-decoration:none;color:inherit">
+<div class="order-item">
+<div class="info">
+<h4>طلب UHT-{{ o.order_number }}</h4>
+<p>{{ o.name }} · {{ o.created_at[:16] }}</p>
+</div>
+<div class="right">
+<div style="font-weight:600;color:#22c55e">{{ "{:,}".format(o.total) }} دينار</div>
+<div style="font-size:13px;color:rgba(255,255,255,0.4)">{{ o.status }}</div>
+</div>
+</div>
+</a>
+{% endfor %}
+{% endblock %}

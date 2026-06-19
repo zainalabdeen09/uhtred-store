@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ section.name }} - Uhtred Store{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('home') }}">الرئيسية</a> / {{ section.name }}</div>
+<div class="page-header">
+<h1>{{ section.name }}</h1>
+{% if section.note %}<p>{{ section.note }}</p>{% endif %}
+</div>
+{% if fabrics %}
+<div class="fabric-grid">
+{% for key, f in fabrics.items() %}
+<div class="fabric-card" id="fabric-{{ key }}">
+<h3>{{ f.name }}</h3>
+<div class="fabric-colors">{% for c in f.colors %}<span class="color-chip">{{ c }}</span>{% endfor %}</div>
+{% for pname, price in f.prices.items() %}
+<div class="price-item"><span>{{ pname }}</span><span class="val">{{ "{:,}".format(price) }} دينار</span></div>
+{% endfor %}
+<div class="fabric-actions">
+<div class="row">
+<label>الطباعة</label>
+<select class="select-box" onchange="updatePrice('{{ key }}', this.value)">
+{% for pname, price in f.prices.items() %}
+<option value="{{ pname }}" data-price="{{ price }}">{{ pname }} - {{ "{:,}".format(price) }} دينار</option>
+{% endfor %}
+</select>
+</div>
+<div class="row">
+<label>اللون</label>
+<select class="select-box" id="color-{{ key }}">
+{% for c in f.colors %}
+<option value="{{ c }}">{{ c }}</option>
+{% endfor %}
+</select>
+</div>
+<div class="row">
+<label>المقاس</label>
+<div style="display:flex;flex-wrap:wrap;gap:4px">
+{% for s in ["XS","S","M","L","XL","XXL","لا اعرف"] %}
+<button class="size-btn" data-size="{{ s }}" onclick="selectSize('{{ key }}', this)">{{ s }}</button>
+{% endfor %}
+</div>
+</div>
+<div class="row">
+<label>العدد</label>
+<input type="number" class="form-input" id="qty-{{ key }}" value="1" min="1" max="50" style="width:80px">
+</div>
+<button class="btn btn-primary btn-sm" style="width:100%;margin-top:4px" onclick="addToCart('{{ key }}', '{{ f.name }}')">➕ أضف للسلة</button>
+</div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<p style="text-align:center;color:rgba(255,255,255,0.4);margin-top:40px">لا توجد منتجات في هذا القسم</p>
+{% endif %}
+<div id="toast" class="toast"></div>
+<script>
+let selectedSize = {};
+{% for key in fabrics %}{% if loop.first %}selectedSize['{{ key }}'] = 'L';{% endif %}{% endfor %}
+
+function selectSize(key, btn) {
+    var parent = btn.closest('.fabric-card');
+    parent.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedSize[key] = btn.dataset.size;
+}
+function updatePrice(key, printing) {
+    var sel = event.target;
+    var opt = sel.options[sel.selectedIndex];
+    var price = parseInt(opt.dataset.price);
+    var qty = parseInt(document.getElementById('qty-' + key).value) || 1;
+}
+async function addToCart(key, name) {
+    var card = document.getElementById('fabric-' + key);
+    var printing = card.querySelector('select').value;
+    var price = parseInt(card.querySelector('select option:checked').dataset.price);
+    var color = document.getElementById('color-' + key).value;
+    var qty = parseInt(document.getElementById('qty-' + key).value) || 1;
+    var size = selectedSize[key] || 'L';
+    var total = price * qty;
+    var res = await fetch('/api/cart/add', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({fabric_key: key, fabric_name: name, color: color, printing: printing, price: price, size: size, quantity: qty, line_total: total})
+    });
+    var data = await res.json();
+    if (data.ok) { showToast('✅ أضيف للسلة'); updateBadge(data.count); }
+}
+function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.className = 'toast show';
+    setTimeout(function(){ t.className = 'toast'; }, 2000);
+}
+function updateBadge(count) {
+    var b = document.querySelector('.cart-badge');
+    if (b) { b.textContent = count; } else if (count > 0) {
+        var a = document.querySelector('.cart-link');
+        var s = document.createElement('span'); s.className='cart-badge'; s.textContent=count;
+        a.appendChild(s);
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Uhtred Store{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-inner">
+<a href="{{ url_for('home') }}" class="logo">UHTRED <span>STORE</span></a>
+<div class="nav-links">
+<a href="{{ url_for('home') }}">🏠 الرئيسية</a>
+<a href="{{ url_for('track') }}">📦 تتبع</a>
+<a href="{{ url_for('cart') }}" class="cart-link">
+🛒 السلة
+{% set cart = session.get('cart', []) %}
+{% if cart %}<span class="cart-badge">{{ cart|length }}</span>{% endif %}
+</a>
+{% if session.user_id %}
+{% if session.username == 'za_c10' %}
+<a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm" style="background:#8b5cf6;color:#fff">🔧 لوحة التحكم</a>
+{% endif %}
+<div class="user-menu" onclick="toggleMenu()" style="cursor:pointer">
+<a>👤 {{ session.username }}</a>
+<div class="user-dropdown" id="userDropdown">
+<a href="{{ url_for('my_orders') }}">📋 طلباتي</a>
+<a href="{{ url_for('profile') }}">👤 حسابي</a>
+<a href="{{ url_for('logout') }}">🚪 تسجيل خروج</a>
+</div>
+</div>
+{% else %}
+<a href="{{ url_for('login') }}">🔑 دخول</a>
+<a href="{{ url_for('register') }}" class="btn btn-sm btn-primary">إنشاء حساب</a>
+{% endif %}
+</div>
+</div>
+</nav>
+<main class="main-content">
+{% block content %}{% endblock %}
+</main>
+<footer class="footer">
+<p>© 2026 Uhtred Store. جميع الحقوق محفوظة.</p>
+</footer>
+<script>
+function toggleMenu() {
+    document.getElementById('userDropdown').classList.toggle('show');
+}
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.user-menu')) {
+        var el = document.getElementById('userDropdown');
+        if (el) el.classList.remove('show');
+    }
+});
+</script>
+</body>
+</html>

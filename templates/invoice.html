@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>فاتورة UHT-{{ order.order_number }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Cairo', sans-serif; background: #fff; color: #1f1f2e; padding: 40px; }
+.invoice { max-width: 700px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 30px; }
+.header h1 { font-size: 28px; color: #8b5cf6; }
+.header h1 span { color: #1f1f2e; }
+.header h2 { font-size: 18px; color: #666; margin-top: 4px; }
+.info { display: flex; justify-content: space-between; margin-bottom: 20px; padding: 16px; background: #f8f6f3; border-radius: 12px; font-size: 14px; }
+.info div { line-height: 1.8; }
+.info .lbl { color: #888; }
+.info .val { font-weight: 600; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+th { background: #8b5cf6; color: #fff; padding: 10px 12px; font-size: 13px; text-align: center; }
+th:first-child { border-radius: 8px 0 0 0; }
+th:last-child { border-radius: 0 8px 0 0; }
+td { padding: 10px 12px; border-bottom: 1px solid #eee; text-align: center; font-size: 13px; }
+.total { text-align: left; font-size: 20px; font-weight: 700; color: #22c55e; margin: 16px 0; }
+.footer { text-align: center; margin-top: 40px; font-size: 13px; color: #999; border-top: 1px solid #eee; padding-top: 20px; }
+@media print { body { padding: 20px; } .no-print { display: none; } }
+.btn { display: inline-block; padding: 8px 20px; background: #8b5cf6; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-family: inherit; margin-top: 12px; text-decoration: none; }
+.btn:hover { opacity: 0.9; }
+</style>
+</head>
+<body>
+<div class="invoice">
+<div class="header">
+<h1>UHTRED <span>STORE</span></h1>
+<h2>فاتورة - UHT-{{ order.order_number }}</h2>
+</div>
+<div class="info">
+<div>
+<div><span class="lbl">اسم الزبون:</span> <span class="val">{{ order.name }}</span></div>
+<div><span class="lbl">رقم الهاتف:</span> <span class="val">{{ order.phone }}</span></div>
+<div><span class="lbl">العنوان:</span> <span class="val">{{ order.address }}</span></div>
+</div>
+<div>
+<div><span class="lbl">رقم الطلب:</span> <span class="val">UHT-{{ order.order_number }}</span></div>
+<div><span class="lbl">التاريخ:</span> <span class="val">{{ order.created_at[:16] }}</span></div>
+<div><span class="lbl">الحالة:</span> <span class="val">{{ order.status }}</span></div>
+</div>
+</div>
+<table>
+<thead>
+<tr><th>#</th><th>المنتج</th><th>اللون</th><th>المقاس</th><th>الطباعة</th><th>العدد</th><th>السعر</th><th>المجموع</th></tr>
+</thead>
+<tbody>
+{% for item in items %}
+<tr>
+<td>{{ loop.index }}</td>
+<td>{{ item.fabric_name }}</td>
+<td>{{ item.color }}</td>
+<td>{{ item.size }}</td>
+<td>{{ item.printing }}</td>
+<td>{{ item.quantity }}</td>
+<td>{{ "{:,}".format(item.price) }}</td>
+<td>{{ "{:,}".format(item.line_total) }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+<div class="total">المجموع الكلي: {{ "{:,}".format(order.total) }} دينار</div>
+<div style="margin-top:12px">
+<button class="btn no-print" onclick="window.print()">🖨️ طباعة الفاتورة</button>
+<a class="btn no-print" href="{{ url_for('track') }}" style="background:#666;margin-right:8px">📦 تتبع الطلب</a>
+</div>
+<div class="footer">Uhtred Store © 2026 | شكراً لطلبك 🙏</div>
+</div>
+</body>
+</html>

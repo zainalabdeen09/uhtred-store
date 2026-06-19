@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}دخول - Uhtred Store{% endblock %}
+{% block content %}
+<div class="auth-box">
+<h2>تسجيل <span>دخول</span></h2>
+<form method="POST">
+<div class="form-group">
+<label>اسم المستخدم أو البريد الإلكتروني</label>
+<input type="text" name="username" class="form-input" placeholder="username أو email" required>
+</div>
+<div class="form-group">
+<label>كلمة المرور</label>
+<input type="password" name="password" class="form-input" placeholder="أدخل كلمة المرور" required>
+</div>
+{% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+<button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">دخول</button>
+</form>
+<div class="auth-link">ما عندك حساب؟ <a href="{{ url_for('register') }}">إنشاء حساب</a></div>
+</div>
+{% endblock %}

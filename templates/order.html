@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}الطلب - Uhtred Store{% endblock %}
+{% block content %}
+{% if not_found %}
+<div class="order-confirm">
+<div class="big-icon">❌</div>
+<h2>الطلب غير موجود</h2>
+<p>لا يوجد طلب بهذا الرقم</p>
+<a href="{{ url_for('track') }}" class="track-link">📦 تتبع طلب</a>
+</div>
+{% elif order %}
+<div class="order-confirm">
+<div class="big-icon">📦</div>
+<h2>طلب {{ order.order_number }}</h2>
+<div class="order-num">UHT-{{ order.order_number }}</div>
+<div class="order-price">{{ "{:,}".format(order.total) }} دينار</div>
+<p>الحالة: {{ order.status }}</p>
+<div style="text-align:right;max-width:450px;margin:16px auto">
+<div class="detail-row"><span class="label">الاسم</span><span class="value">{{ order.name }}</span></div>
+<div class="detail-row"><span class="label">الهاتف</span><span class="value">{{ order.phone }}</span></div>
+<div class="detail-row"><span class="label">العنوان</span><span class="value">{{ order.address }}</span></div>
+<div class="detail-row"><span class="label">التاريخ</span><span class="value">{{ order.created_at[:16] }}</span></div>
+{% set items_list = order.items|fromjson %}
+{% if items_list %}
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.04)">
+<div style="color:rgba(255,255,255,0.4);font-size:13px;margin-bottom:6px">الأصناف</div>
+{% for item in items_list %}
+<div style="background:rgba(139,92,246,0.06);padding:8px 12px;border-radius:12px;margin-bottom:6px;font-size:13px">
+{{ item.fabric_name }} · {{ item.color }} · مقاس {{ item.size }} · {{ item.printing }}
+<div style="color:#22c55e;font-weight:600;margin-top:2px">{{ item.quantity }} قطع × {{ "{:,}".format(item.price) }} = {{ "{:,}".format(item.line_total) }} دينار</div>
+</div>
+{% endfor %}
+</div>
+{% endif %}
+</div>
+<a href="{{ url_for('order_invoice', num=order.order_number) }}" class="btn btn-primary" target="_blank">🧾 عرض الفاتورة</a>
+{% if tracker_url %}
+<a href="{{ tracker_url }}" class="track-link" target="_blank" style="display:block;margin-top:8px">📦 تتبع الطلب</a>
+{% endif %}
+<a href="{{ url_for('my_orders') if session.user_id else url_for('track') }}" class="btn btn-outline" style="margin-top:12px">🔙 رجوع</a>
+</div>
+{% elif items is defined %}
+<div class="order-confirm">
+<div class="big-icon">✅</div>
+<h2>تم استلام طلبك بنجاح!</h2>
+<div class="order-num">UHT-{{ order_num }}</div>
+<div class="order-price">{{ "{:,}".format(total) }} دينار</div>
+<p>سيتم التواصل معك قريباً على الرقم: {{ phone }}</p>
+{% if items %}
+<div style="text-align:right;max-width:450px;margin:16px auto 0">
+<div style="color:rgba(255,255,255,0.4);font-size:13px;margin-bottom:6px">الأصناف</div>
+{% for item in items %}
+<div style="background:rgba(139,92,246,0.06);padding:8px 12px;border-radius:12px;margin-bottom:6px;font-size:13px">
+{{ item.fabric_name }} · {{ item.color }} · مقاس {{ item.size }} · {{ item.printing }}
+<div style="color:#22c55e;font-weight:600;margin-top:2px">{{ item.quantity }} قطع × {{ "{:,}".format(item.price) }} = {{ "{:,}".format(item.line_total) }} دينار</div>
+</div>
+{% endfor %}
+</div>
+{% endif %}
+<a href="{{ url_for('order_invoice', num=order_num) }}" class="btn btn-primary" target="_blank">🧾 عرض الفاتورة</a>
+{% if tracker_url %}
+<a href="{{ tracker_url }}" class="track-link" target="_blank" style="display:block;margin-top:8px">📦 تتبع طلبك</a>
+{% endif %}
+<a href="{{ url_for('home') }}" class="btn btn-outline" style="margin-top:12px">🏠 العودة للرئيسية</a>
+</div>
+{% endif %}
+{% endblock %}
